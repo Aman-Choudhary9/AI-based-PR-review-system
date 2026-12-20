@@ -251,7 +251,7 @@ function Dashboard({ user, oauth, act }) {
               placeholder="owner/repository"
               required
             />
-            <button>
+            <button className="shrink-0">
               <Plus />
               Add
             </button>
@@ -365,8 +365,16 @@ function Dashboard({ user, oauth, act }) {
     </main>
   );
 }
+function initialTheme() {
+  try {
+    return localStorage.getItem("theme") === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
 function App() {
-  const [theme, toggle] = useState(localStorage.theme || "dark"),
+  const [theme, toggle] = useState(initialTheme),
     [info, set] = useState(null),
     [error, warn] = useState("");
   async function act(fn) {
@@ -380,7 +388,12 @@ function App() {
     act(async () => set(await api("me")));
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = localStorage.theme = theme;
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // Embedded browsers can deny storage. Keep the theme for this visit.
+    }
   }, [theme]);
   return (
     <>

@@ -1,6 +1,6 @@
 import express from "express";
 import { rateLimit } from "express-rate-limit";
-import { identify, protect, cookie, fail } from "../middleware/auth.js";
+import { identify, protect, sessionCookie, fail } from "../middleware/auth.js";
 import { url } from "../db.js";
 import * as auth from "../controllers/accounts.js";
 import * as review from "../controllers/reviews.js";
@@ -32,7 +32,7 @@ api.post("/auth/login", auth.login);
 api.get("/auth/github", auth.oauth);
 api.get("/auth/github/callback", auth.callback);
 api.post("/logout", (req, res) =>
-  res.clearCookie("session", cookie).sendStatus(204),
+  res.clearCookie("session", sessionCookie).sendStatus(204),
 );
 api.use(protect);
 api.get("/dashboard", review.dashboard);
